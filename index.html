@@ -13,71 +13,267 @@ h1{font-size:clamp(30px,7vw,48px);letter-spacing:.12em;margin:4px 0;color:#f5e9c
 main{max-width:1100px;margin:auto;padding:18px}
 .toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:2px 0 18px}
 button{border:1px solid var(--gold);background:var(--gold);color:#1b2230;border-radius:4px;padding:12px 18px;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.55;cursor:wait}.status{font:12px Arial,sans-serif;color:#c8bea9}
+button:disabled{opacity:.55;cursor:wait}.status{font:12px/1.5 Arial,sans-serif;color:#c8bea9;max-width:740px}.status.error{color:#f3b2a1}
 .paper{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:18px;margin:14px 0;box-shadow:0 8px 25px #0005}
 .paper h2{margin:0 0 14px;color:#4a3925;font-size:21px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.stat{background:#f8f2e7;border:1px solid #d9cdb4;border-radius:5px;padding:14px}.stat small{display:block;color:#76694f;font:11px Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em}.stat strong{font: bold 26px Arial,sans-serif;color:#332b20}
+.stat{background:#f8f2e7;border:1px solid #d9cdb4;border-radius:5px;padding:14px}.stat small{display:block;color:#76694f;font:11px/1.4 Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em}.stat strong{font:bold 26px Arial,sans-serif;color:#332b20}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tab{background:#1b2b3a;color:#e8d8b5;border:1px solid #786644;padding:9px 13px;border-radius:4px;cursor:pointer;font:13px Arial,sans-serif}.tab.active{background:var(--gold);color:#1b2230}
-table{width:100%;border-collapse:collapse;font:14px Arial,sans-serif}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #d8cbb1}th{font-size:11px;text-transform:uppercase;color:#76694f}td.num{text-align:right;font-variant-numeric:tabular-nums}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0}
+.control{display:flex;flex-direction:column;gap:5px;flex:1 1 200px;min-width:0;font:12px Arial,sans-serif;color:#62543b}
+.control label{font-weight:bold}.control input,.control select{width:100%;min-height:40px;padding:9px 10px;border:1px solid #bcae8c;border-radius:4px;background:#fffaf0;color:var(--ink);font:14px Arial,sans-serif}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font:14px/1.4 Arial,sans-serif}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #d8cbb1;vertical-align:top}th{font-size:11px;text-transform:uppercase;color:#76694f}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td small{color:#786b55;display:block;margin-top:3px}
+.details{font:12px/1.5 Arial,sans-serif;min-width:155px}.details summary{cursor:pointer;color:#66522f}.details div{margin-top:5px}
 .note{font:12px/1.5 Arial,sans-serif;color:#786b55}.warn{color:var(--red);font-weight:bold}.empty{padding:24px;text-align:center;color:#76694f}
+.pill{display:inline-block;font:600 12px Arial,sans-serif;padding:4px 7px;border-radius:4px;background:#dfd3b8;color:#5a4d36;white-space:nowrap}.pill.researched{background:#d7e5d7;color:#335e4b}.pill.available{background:#f3e0af;color:#6b501e}.pill.locked{background:#edd9d4;color:#89483e}
 footer{text-align:center;color:#93866e;font:11px Arial,sans-serif;padding:24px}
-@media(max-width:600px){main{padding:12px}.paper{padding:14px}td,th{padding:8px 5px;font-size:12px}}
+@media(max-width:600px){main{padding:12px}.paper{padding:14px}td,th{padding:8px 5px;font-size:12px}.stat strong{font-size:23px}.table-wrap table{min-width:440px}}
 </style></head>
 <body>
 <header><div class="crest">♛</div><div class="eyebrow">THE SILVER EMPIRE</div><h1>SILVERIA</h1><div class="subtitle">IMPERIAL CAPITAL · SETTLEMENT COMMAND</div></header>
 <main>
- <div class="toolbar"><div><div class="eyebrow">IMPERIAL LEDGER</div><div id="status" class="status">No shared snapshot loaded yet.</div></div><button id="refresh">↻ Refresh Imperial Records</button></div>
+ <div class="toolbar"><div><div class="eyebrow">IMPERIAL LEDGER</div><div id="status" class="status" role="status" aria-live="polite">Loading shared records…</div></div><button id="refresh">↻ Refresh Imperial Records</button></div>
  <section class="paper">
-  <h2>Settlement Overview</h2><div class="stats" id="stats"><div class="empty">Press Refresh to load Silveria's live Bitjita records.</div></div>
+  <h2>Settlement Overview</h2><div class="stats" id="stats"><div class="empty">Loading Silveria's shared Bitjita records…</div></div>
+  <p class="note">Only public storage returned by the Worker is counted. Settlement tier, treasury, supplies, territory and population are not currently provided by the Worker.</p>
  </section>
  <div class="tabs" id="tabs">
-  <button class="tab active" data-tab="inventory">Claim Storage</button>
-  <button class="tab" data-tab="research">Research</button>
-  <button class="tab" data-tab="professions">Profession Ledger</button>
+  <button class="tab active" data-tab="inventory" aria-pressed="true">Claim Storage</button>
+  <button class="tab" data-tab="research" aria-pressed="false">Research</button>
+  <button class="tab" data-tab="professions" aria-pressed="false">Profession Ledger</button>
  </div>
- <section class="paper" id="panel"><h2>Claim Storage</h2><p class="note">The first build displays confirmed inventory quantities from claim-owned buildings. Random gathering yields and probability-based recipes are deliberately excluded.</p><div id="inventory"></div></section>
- <p class="note">Source: Bitjita public API. Inventory figures reflect the last successful shared refresh. This dashboard does not infer player contributions or private storage.</p>
+ <section class="paper" id="panel"><h2>Claim Storage</h2><div class="empty">Loading shared inventory…</div></section>
+ <p class="note">Source: Bitjita public API via the Silveria Worker. Inventory figures reflect the last successful shared refresh. This dashboard does not infer player contributions or private storage.</p>
 </main><footer>BY DECREE OF THE SILVER EMPIRE · SILVERIA</footer>
 <script>
 const API = "https://silveria-command-center.iluvmemes12.workers.dev";
-let snapshot = null, activeTab = "inventory";
-const fmt = n => Number(n||0).toLocaleString("en-US");
-const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-async function loadSnapshot(){
- const r=await fetch(API+"/data"); if(!r.ok) throw new Error("Shared data is not available yet.");
- snapshot=await r.json(); render();
+let snapshot = null, model = null, activeTab = "inventory";
+let loading = false, refreshing = false, loadRevision = 0;
+const filters = { inventorySearch:"", building:"", researchSearch:"", researchStatus:"" };
+const fmt = n => Number(n).toLocaleString("en-US");
+const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const keyOf = (type,id) => String(type)+":"+String(id);
+const $ = id => document.getElementById(id);
+const status = (message, error=false) => {
+ $("status").textContent=message;
+ $("status").classList.toggle("error",error);
+};
+function snapshotStatus(){
+ if(!snapshot) return "No shared snapshot yet. Click Refresh to load records.";
+ return "Last successful refresh: "+new Date(snapshot.refreshedAt).toLocaleString()+" · Shared for all visitors";
+}
+function showEmpty(){
+ $("stats").innerHTML='<div class="empty">No shared data loaded. Click Refresh to create a snapshot.</div>';
+ renderTab();
+}
+function normalizeSnapshot(data){
+ if(!data || data.success!==true) throw new Error(data?.error || data?.message || "Unexpected response from the Worker.");
+ if(data.snapshot===null) return null;
+ const s=data.snapshot;
+ if(!s || !Array.isArray(s.inventories?.buildings) || !Array.isArray(s.research?.technologies) ||
+    !s.refreshedAt || !Number.isFinite(Date.parse(s.refreshedAt))){
+  throw new Error("The shared snapshot has an unexpected format.");
+ }
+ return s;
+}
+function buildModel(s){
+ const technologies=s.research.technologies;
+ const buildings=s.inventories.buildings;
+ const names=new Map();
+ // Only use an item name when research input confirms both ID and item type.
+ for(const tech of technologies){
+  const inputs=Array.isArray(tech.input)?tech.input:[];
+  for(const item of Array.isArray(tech.items)?tech.items:[]){
+   const matchingTypes=new Set(inputs.filter(x=>String(x.item_id)===String(item.itemId)).map(x=>x.item_type));
+   if(item.name && matchingTypes.size===1){
+    const type=[...matchingTypes][0];
+    if(type==="item" || type==="cargo") names.set(keyOf(type,item.itemId),String(item.name));
+   }
+  }
+ }
+ const byItem=new Map();
+ const storage=[];
+ let total=0, occupied=0;
+ for(const building of buildings){
+  if(!Array.isArray(building.inventory)) throw new Error("An inventory has an unexpected format.");
+  const sid=String(building.entityId);
+  const title=String(building.buildingNickname || building.buildingName || "Unnamed storage");
+  const place={id:sid,title,type:building.buildingName || "",total:0};
+  storage.push(place);
+  for(const slot of building.inventory){
+   const c=slot?.contents;
+   if(!c) continue;
+   const quantity=Number(c.quantity);
+   if(c.item_id==null || !["item","cargo"].includes(c.item_type) || !Number.isSafeInteger(quantity) || quantity<0){
+    throw new Error("An item has an unexpected format.");
+   }
+   if(quantity===0) continue;
+   occupied++;
+   total+=quantity;
+   place.total+=quantity;
+   const key=keyOf(c.item_type,c.item_id);
+   if(!byItem.has(key)){
+    byItem.set(key,{id:String(c.item_id),type:c.item_type,name:names.get(key)||"",quantity:0,locations:new Map()});
+   }
+   const row=byItem.get(key);
+   row.quantity+=quantity;
+   row.locations.set(sid,(row.locations.get(sid)||0)+quantity);
+  }
+ }
+ const locations=new Map(storage.map(b=>[b.id,b]));
+ const rows=[...byItem.values()].sort((a,b)=>b.quantity-a.quantity || a.id.localeCompare(b.id));
+ const visibleTech=technologies.filter(t=>!t.notShownInUi);
+ return {rows,storage,locations,technologies,visibleTech,total,occupied};
+}
+function acceptSnapshot(data){
+ const incoming=normalizeSnapshot(data);
+ if(!incoming){
+  if(!snapshot) showEmpty();
+  return;
+ }
+ // A late KV response must not replace a more recent successful snapshot.
+ if(snapshot && Date.parse(incoming.refreshedAt)<=Date.parse(snapshot.refreshedAt)) return;
+ const incomingModel=buildModel(incoming);
+ snapshot=incoming; model=incomingModel;
+ render();
+}
+async function requestJson(path, options={}){
+ const response=await fetch(API+path,{cache:"no-store",...options});
+ let data;
+ try{data=await response.json()}catch(_){throw new Error("Worker returned an unreadable response (HTTP "+response.status+").");}
+ if(!response.ok || data?.success!==true){
+  if(response.status===429) throw new Error("Refresh is on cooldown. Try again in "+(data.retryAfterSeconds ?? 30)+" seconds.");
+  throw new Error(data?.error || data?.message || "Worker request failed (HTTP "+response.status+").");
+ }
+ return data;
+}
+async function loadSnapshot(quiet=false){
+ if(loading || refreshing) return;
+ loading=true;
+ const revision=++loadRevision;
+ try{
+  const data=await requestJson("/data");
+  if(revision!==loadRevision || refreshing) return;
+  acceptSnapshot(data);
+  status(snapshotStatus());
+ }catch(e){
+  if(revision!==loadRevision || refreshing) return;
+  if(!snapshot) showEmpty();
+  status("Unable to load shared records: "+e.message+(snapshot?" · "+snapshotStatus():" Click Refresh to try again."),true);
+ }finally{loading=false}
 }
 async function refresh(){
- const b=document.getElementById("refresh"),s=document.getElementById("status");
- b.disabled=true;b.textContent="Refreshing…";s.textContent="Requesting a shared update from Bitjita…";
- try{const r=await fetch(API+"/refresh",{method:"POST"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Refresh failed");snapshot=d;render();}
- catch(e){s.textContent=e.message+" Previous successful data, if any, remains available.";try{await loadSnapshot()}catch(_){}}
- finally{b.disabled=false;b.textContent="↻ Refresh Imperial Records"}
+ if(refreshing) return;
+ const button=$("refresh");
+ refreshing=true; ++loadRevision;
+ button.disabled=true;button.textContent="Refreshing…";
+ status("Requesting a shared update from Bitjita…");
+ try{
+  const data=await requestJson("/refresh",{method:"POST"});
+  if(data.snapshot===null) throw new Error("Refresh did not return a snapshot.");
+  acceptSnapshot(data);
+  status(snapshotStatus());
+ }catch(e){
+  const message=e.message;
+  // For a cooldown or other failure, try to load the previous shared snapshot.
+  // Never discard previously displayed data because an update failed.
+  try{acceptSnapshot(await requestJson("/data"))}catch(_){}
+  if(!snapshot) showEmpty();
+  status("Refresh failed: "+message+" · "+snapshotStatus(),true);
+ }finally{
+  refreshing=false;button.disabled=false;button.textContent="↻ Refresh Imperial Records";
+ }
 }
 function render(){
- if(!snapshot)return;
- const c=snapshot.claim||{};
- document.getElementById("status").textContent="Last successful refresh: "+new Date(snapshot.refreshedAt).toLocaleString()+" · Shared for all visitors";
- document.getElementById("stats").innerHTML=[
- ["Settlement",c.name||"Silveria"],["Tier",c.tier??"—"],["Supplies",fmt(c.supplies)],["Treasury (HEX)",fmt(c.treasury)],["Tiles",fmt(c.numTiles)],["Members",fmt(c.memberCount??c.members)]
- ].map(([k,v])=>`<div class="stat"><small>${esc(k)}</small><strong>${esc(v)}</strong></div>`).join("");
+ if(!snapshot || !model){showEmpty();return;}
+ const visibleResearched=model.visibleTech.filter(t=>t.isResearched===true || t.status==="researched").length;
+ const stats=[
+  ["Settlement","Silveria"],
+  ["Public storage",fmt(model.storage.length)],
+  ["Items & cargo",fmt(model.total)],
+  ["Unique types",fmt(model.rows.length)],
+  ["Occupied slots",fmt(model.occupied)],
+  ["Visible research",fmt(visibleResearched)+" / "+fmt(model.visibleTech.length)]
+ ];
+ $("stats").innerHTML=stats.map(([k,v])=>'<div class="stat"><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join("");
  renderTab();
 }
 function renderTab(){
- const panel=document.getElementById("panel");
+ const panel=$("panel");
+ if(activeTab==="professions"){
+  panel.innerHTML='<h2>Profession Ledger</h2><p class="note">This section will show exact finished-material shortages after the next stage verifies every upgrade recipe. It will never convert random gathering yields into estimated catch counts.</p><div class="empty">Recipe audit pending — no guessed quantities are shown.</div>';
+  return;
+ }
+ if(!model){
+  panel.innerHTML='<h2>'+ (activeTab==="inventory"?"Claim Storage":"Research Register")+'</h2><div class="empty">No shared data loaded. Click Refresh to load records.</div>';
+  return;
+ }
  if(activeTab==="inventory"){
-  const rows=snapshot.inventory||[];
-  panel.innerHTML=`<h2>Claim Storage</h2><p class="note">Aggregated confirmed quantities from Silveria claim-owned building inventories. No gathering estimates.</p>
-  <div style="overflow:auto"><table><thead><tr><th>Material / item ID</th><th>Building / chest</th><th style="text-align:right">Quantity</th></tr></thead><tbody>${rows.length?rows.map(x=>`<tr><td>${esc(x.name||("Item #"+x.itemId))}</td><td>${esc(x.building||"Unknown building")}</td><td class="num">${fmt(x.quantity)}</td></tr>`).join(""):'<tr><td colspan="3" class="empty">No inventory entries were returned.</td></tr>'}</tbody></table></div>`;
- } else if(activeTab==="research"){
-  const rows=snapshot.research||[];
-  panel.innerHTML=`<h2>Research Register</h2><p class="note">Statuses are read from Bitjita. Upgrade material requirements will be added only after the technology recipe/dependency mapping is verified.</p>
-  <div style="overflow:auto"><table><thead><tr><th>Technology</th><th>Status</th></tr></thead><tbody>${rows.length?rows.map(x=>`<tr><td>${esc(x.name||x.technologyName||x.id||"Technology")}</td><td>${esc(x.status||"Unknown")}</td></tr>`).join(""):'<tr><td colspan="2" class="empty">No research records were returned.</td></tr>'}</tbody></table></div>`;
- } else {
-  panel.innerHTML=`<h2>Profession Ledger</h2><p class="note">This section will show exact finished-material shortages after the next stage verifies every upgrade recipe. It will never convert random gathering yields into estimated catch counts.</p><div class="empty">Recipe audit pending — no guessed quantities are shown.</div>`;
+  if(filters.building && !model.locations.has(filters.building)) filters.building="";
+  const options=model.storage.map(b=>{
+   const sameTitle=model.storage.filter(x=>x.title===b.title).length>1;
+   const title=b.title+(sameTitle?" · "+b.type+" ("+b.id.slice(-5)+")":"");
+   return '<option value="'+esc(b.id)+'">'+esc(title)+'</option>';
+  }).join("");
+  panel.innerHTML='<h2>Claim Storage</h2><p class="note">Confirmed inventory totals, grouped by item type and ID. Expand a location to see how much is stored in each chest. Names are shown when confirmed by research data; other entries retain their real Bitjita IDs.</p>'+
+   '<div class="controls"><div class="control"><label for="inventorySearch">Search items or chests</label><input id="inventorySearch" type="search" placeholder="Item name, ID, or chest"></div><div class="control"><label for="buildingFilter">Public storage</label><select id="buildingFilter"><option value="">All public storage</option>'+options+'</select></div></div>'+
+   '<p class="note" id="inventorySummary" aria-live="polite"></p><div class="table-wrap"><table><thead><tr><th>Material / item ID</th><th>Building / chest</th><th class="num">Quantity</th></tr></thead><tbody id="inventoryRows"></tbody></table></div>';
+  $("inventorySearch").value=filters.inventorySearch;
+  $("buildingFilter").value=filters.building;
+  $("inventorySearch").addEventListener("input",e=>{filters.inventorySearch=e.target.value;renderInventoryRows()});
+  $("buildingFilter").addEventListener("change",e=>{filters.building=e.target.value;renderInventoryRows()});
+  renderInventoryRows();
+ }else{
+  panel.innerHTML='<h2>Research Register</h2><p class="note">Actual research statuses from Bitjita. Technologies marked hidden in the API are not displayed. Recipe and dependency calculations will be verified separately.</p>'+
+   '<div class="controls"><div class="control"><label for="researchSearch">Search technology</label><input id="researchSearch" type="search" placeholder="Technology name or ID"></div><div class="control"><label for="researchStatus">Status</label><select id="researchStatus"><option value="">All visible statuses</option><option value="available">Available</option><option value="researched">Researched</option><option value="locked">Locked</option><option value="unavailable">Unavailable</option></select></div></div>'+
+   '<p class="note" id="researchSummary" aria-live="polite"></p><div class="table-wrap"><table><thead><tr><th>Technology</th><th>Tier</th><th>Status</th></tr></thead><tbody id="researchRows"></tbody></table></div>';
+  $("researchSearch").value=filters.researchSearch;
+  $("researchStatus").value=filters.researchStatus;
+  $("researchSearch").addEventListener("input",e=>{filters.researchSearch=e.target.value;renderResearchRows()});
+  $("researchStatus").addEventListener("change",e=>{filters.researchStatus=e.target.value;renderResearchRows()});
+  renderResearchRows();
  }
 }
-document.getElementById("refresh").addEventListener("click",refresh);
-document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));activeTab=b.dataset.tab;renderTab()}));
-loadSnapshot().catch(e=>document.getElementById("status").textContent=e.message+" Click Refresh to create the first shared snapshot.");
+function renderInventoryRows(){
+ const term=filters.inventorySearch.trim().toLowerCase();
+ const found=[];
+ for(const row of model.rows){
+  const places=[...row.locations].map(([id,quantity])=>({id,quantity,...model.locations.get(id)}));
+  const selected=filters.building?places.filter(p=>p.id===filters.building):places;
+  if(!selected.length) continue;
+  const itemMatches=[row.name,row.id,row.type].some(v=>String(v).toLowerCase().includes(term));
+  const matching=term && !itemMatches?selected.filter(p=>p.title.toLowerCase().includes(term)||p.type.toLowerCase().includes(term)):selected;
+  if(!matching.length) continue;
+  found.push({row,places:matching,quantity:matching.reduce((n,p)=>n+p.quantity,0)});
+ }
+ found.sort((a,b)=>b.quantity-a.quantity || a.row.id.localeCompare(b.row.id));
+ $("inventorySummary").textContent=fmt(found.length)+" item / cargo types · "+fmt(found.reduce((n,x)=>n+x.quantity,0))+" units in matching storage";
+ $("inventoryRows").innerHTML=found.length?found.map(({row,places,quantity})=>{
+  const label=row.name || ((row.type==="cargo"?"Cargo":"Item")+" #"+row.id);
+  const idLine=row.name?'<small>'+esc((row.type==="cargo"?"Cargo":"Item")+" #"+row.id)+'</small>':"";
+  const locationName=p=>p.title+(model.storage.filter(x=>x.title===p.title).length>1?" · "+p.type+" ("+p.id.slice(-5)+")":"");
+  const location=places.length===1?esc(locationName(places[0])):'<details class="details"><summary>'+fmt(places.length)+' public locations</summary>'+places.map(p=>'<div>'+esc(locationName(p))+' · '+fmt(p.quantity)+'</div>').join("")+'</details>';
+  return '<tr><td>'+esc(label)+idLine+'</td><td>'+location+'</td><td class="num">'+fmt(quantity)+'</td></tr>';
+ }).join(""):'<tr><td colspan="3" class="empty">No matching inventory entries.</td></tr>';
+}
+function renderResearchRows(){
+ const term=filters.researchSearch.trim().toLowerCase();
+ const order={available:0,locked:1,researched:2,unavailable:3};
+ const rows=model.visibleTech.filter(t=>
+  (!filters.researchStatus || t.status===filters.researchStatus) &&
+  [t.name,t.id].some(v=>String(v ?? "").toLowerCase().includes(term))
+ ).sort((a,b)=>(order[a.status]??4)-(order[b.status]??4) || Number(a.tier||0)-Number(b.tier||0) || String(a.name||"").localeCompare(String(b.name||"")));
+ $("researchSummary").textContent=fmt(rows.length)+" of "+fmt(model.visibleTech.length)+" visible technologies · "+fmt(model.technologies.length)+" total API records";
+ $("researchRows").innerHTML=rows.length?rows.map(t=>{
+  const state=["available","researched","locked","unavailable"].includes(t.status)?t.status:"unknown";
+  const text=state.charAt(0).toUpperCase()+state.slice(1);
+  return '<tr><td>'+esc(t.name||("Technology #"+t.id))+'</td><td>'+esc(t.tier??"—")+'</td><td><span class="pill '+state+'">'+text+'</span></td></tr>';
+ }).join(""):'<tr><td colspan="3" class="empty">No matching technologies.</td></tr>';
+}
+$("refresh").addEventListener("click",refresh);
+document.querySelectorAll(".tab").forEach(button=>button.addEventListener("click",()=>{
+ document.querySelectorAll(".tab").forEach(x=>{x.classList.toggle("active",x===button);x.setAttribute("aria-pressed",String(x===button))});
+ activeTab=button.dataset.tab;renderTab();
+}));
+loadSnapshot();
+setInterval(()=>loadSnapshot(true),60000);
 </script></body></html>
