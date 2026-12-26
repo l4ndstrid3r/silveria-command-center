@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silveria — Imperial Command</title>
+<style>
+:root{--navy:#101c29;--navy2:#182a3a;--gold:#c8a96a;--gold2:#e7d5a8;--paper:#eee5d3;--ink:#30291f;--muted:#a9a08e;--line:#c8b994;--green:#477b62;--red:#9a5147}
+*{box-sizing:border-box}body{margin:0;background:#0b1420;color:var(--paper);font:16px/1.45 Georgia,serif}
+header{background:linear-gradient(135deg,#0d1824,#20364a);border-bottom:2px solid var(--gold);padding:26px 18px;text-align:center}
+.crest{font-size:38px;color:var(--gold2)}.eyebrow{letter-spacing:.22em;color:var(--gold);font:600 11px Arial,sans-serif}
+h1{font-size:clamp(30px,7vw,48px);letter-spacing:.12em;margin:4px 0;color:#f5e9cf}
+.subtitle{color:#c6b995;font:12px Arial,sans-serif;letter-spacing:.1em}
+main{max-width:1100px;margin:auto;padding:18px}
+.toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:2px 0 18px}
+button{border:1px solid var(--gold);background:var(--gold);color:#1b2230;border-radius:4px;padding:12px 18px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}.status{font:12px Arial,sans-serif;color:#c8bea9}
+.paper{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:18px;margin:14px 0;box-shadow:0 8px 25px #0005}
+.paper h2{margin:0 0 14px;color:#4a3925;font-size:21px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:#f8f2e7;border:1px solid #d9cdb4;border-radius:5px;padding:14px}.stat small{display:block;color:#76694f;font:11px Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em}.stat strong{font: bold 26px Arial,sans-serif;color:#332b20}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tab{background:#1b2b3a;color:#e8d8b5;border:1px solid #786644;padding:9px 13px;border-radius:4px;cursor:pointer;font:13px Arial,sans-serif}.tab.active{background:var(--gold);color:#1b2230}
+table{width:100%;border-collapse:collapse;font:14px Arial,sans-serif}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #d8cbb1}th{font-size:11px;text-transform:uppercase;color:#76694f}td.num{text-align:right;font-variant-numeric:tabular-nums}
+.note{font:12px/1.5 Arial,sans-serif;color:#786b55}.warn{color:var(--red);font-weight:bold}.empty{padding:24px;text-align:center;color:#76694f}
+footer{text-align:center;color:#93866e;font:11px Arial,sans-serif;padding:24px}
+@media(max-width:600px){main{padding:12px}.paper{padding:14px}td,th{padding:8px 5px;font-size:12px}}
+</style></head>
+<body>
+<header><div class="crest">♛</div><div class="eyebrow">THE SILVER EMPIRE</div><h1>SILVERIA</h1><div class="subtitle">IMPERIAL CAPITAL · SETTLEMENT COMMAND</div></header>
+<main>
+ <div class="toolbar"><div><div class="eyebrow">IMPERIAL LEDGER</div><div id="status" class="status">No shared snapshot loaded yet.</div></div><button id="refresh">↻ Refresh Imperial Records</button></div>
+ <section class="paper">
+  <h2>Settlement Overview</h2><div class="stats" id="stats"><div class="empty">Press Refresh to load Silveria's live Bitjita records.</div></div>
+ </section>
+ <div class="tabs" id="tabs">
+  <button class="tab active" data-tab="inventory">Claim Storage</button>
+  <button class="tab" data-tab="research">Research</button>
+  <button class="tab" data-tab="professions">Profession Ledger</button>
+ </div>
+ <section class="paper" id="panel"><h2>Claim Storage</h2><p class="note">The first build displays confirmed inventory quantities from claim-owned buildings. Random gathering yields and probability-based recipes are deliberately excluded.</p><div id="inventory"></div></section>
+ <p class="note">Source: Bitjita public API. Inventory figures reflect the last successful shared refresh. This dashboard does not infer player contributions or private storage.</p>
+</main><footer>BY DECREE OF THE SILVER EMPIRE · SILVERIA</footer>
+<script>
+const API = "https://YOUR-WORKER.workers.dev";
+let snapshot = null, activeTab = "inventory";
+const fmt = n => Number(n||0).toLocaleString("en-US");
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function loadSnapshot(){
+ const r=await fetch(API+"/data"); if(!r.ok) throw new Error("Shared data is not available yet.");
+ snapshot=await r.json(); render();
+}
+async function refresh(){
+ const b=document.getElementById("refresh"),s=document.getElementById("status");
+ b.disabled=true;b.textContent="Refreshing…";s.textContent="Requesting a shared update from Bitjita…";
+ try{const r=await fetch(API+"/refresh",{method:"POST"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Refresh failed");snapshot=d;render();}
+ catch(e){s.textContent=e.message+" Previous successful data, if any, remains available.";try{await loadSnapshot()}catch(_){}}
+ finally{b.disabled=false;b.textContent="↻ Refresh Imperial Records"}
+}
+function render(){
+ if(!snapshot)return;
+ const c=snapshot.claim||{};
+ document.getElementById("status").textContent="Last successful refresh: "+new Date(snapshot.refreshedAt).toLocaleString()+" · Shared for all visitors";
+ document.getElementById("stats").innerHTML=[
+ ["Settlement",c.name||"Silveria"],["Tier",c.tier??"—"],["Supplies",fmt(c.supplies)],["Treasury (HEX)",fmt(c.treasury)],["Tiles",fmt(c.numTiles)],["Members",fmt(c.memberCount??c.members)]
+ ].map(([k,v])=>`<div class="stat"><small>${esc(k)}</small><strong>${esc(v)}</strong></div>`).join("");
+ renderTab();
+}
+function renderTab(){
+ const panel=document.getElementById("panel");
+ if(activeTab==="inventory"){
+  const rows=snapshot.inventory||[];
+  panel.innerHTML=`<h2>Claim Storage</h2><p class="note">Aggregated confirmed quantities from Silveria claim-owned building inventories. No gathering estimates.</p>
+  <div style="overflow:auto"><table><thead><tr><th>Material / item ID</th><th>Building / chest</th><th style="text-align:right">Quantity</th></tr></thead><tbody>${rows.length?rows.map(x=>`<tr><td>${esc(x.name||("Item #"+x.itemId))}</td><td>${esc(x.building||"Unknown building")}</td><td class="num">${fmt(x.quantity)}</td></tr>`).join(""):'<tr><td colspan="3" class="empty">No inventory entries were returned.</td></tr>'}</tbody></table></div>`;
+ } else if(activeTab==="research"){
+  const rows=snapshot.research||[];
+  panel.innerHTML=`<h2>Research Register</h2><p class="note">Statuses are read from Bitjita. Upgrade material requirements will be added only after the technology recipe/dependency mapping is verified.</p>
+  <div style="overflow:auto"><table><thead><tr><th>Technology</th><th>Status</th></tr></thead><tbody>${rows.length?rows.map(x=>`<tr><td>${esc(x.name||x.technologyName||x.id||"Technology")}</td><td>${esc(x.status||"Unknown")}</td></tr>`).join(""):'<tr><td colspan="2" class="empty">No research records were returned.</td></tr>'}</tbody></table></div>`;
+ } else {
+  panel.innerHTML=`<h2>Profession Ledger</h2><p class="note">This section will show exact finished-material shortages after the next stage verifies every upgrade recipe. It will never convert random gathering yields into estimated catch counts.</p><div class="empty">Recipe audit pending — no guessed quantities are shown.</div>`;
+ }
+}
+document.getElementById("refresh").addEventListener("click",refresh);
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));activeTab=b.dataset.tab;renderTab()}));
+loadSnapshot().catch(e=>document.getElementById("status").textContent=e.message+" Click Refresh to create the first shared snapshot.");
+</script></body></html>
