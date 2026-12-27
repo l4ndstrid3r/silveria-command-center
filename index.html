@@ -33,6 +33,7 @@ footer{text-align:center;padding:24px 12px;font:11px/1.6 Arial,sans-serif;color:
 
 .bestest-symbol{font-size:20px;display:block;min-height:22px;line-height:1.1;margin:0 0 1px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 .bestest-trophy{display:inline-block;font-size:1.04em;margin-left:4px;vertical-align:baseline;line-height:1}
+.citizen-identity{display:inline-flex;align-items:center;gap:5px;max-width:100%;min-width:0}.citizen-empire-badge{display:inline-block;width:18px;height:18px;flex:none;vertical-align:middle}.citizen-name{min-width:0;overflow-wrap:anywhere}.bestest-leaders .citizen-identity{justify-content:center}.citizen-empire-status{display:flex;align-items:center;gap:6px;color:#a6b0bb;font-size:12px;margin:6px 0 10px}.citizen-empire-status:empty{display:none}.citizen-empire-status .citizen-empire-badge{width:20px;height:20px}
 </style></head>
 <body><header><svg class="emblem" viewBox="0 0 100 100" role="img" aria-label="Silver Empire emblem" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle;filter:drop-shadow(0 2px 4px #0008)"><g fill="none" stroke="#a5adb5" stroke-width="3"><rect x="22" y="22" width="56" height="56"/><rect x="22" y="22" width="56" height="56" transform="rotate(45 50 50)"/></g><path d="M50 24 L56 39 L69 31 L61 44 L77 50 L61 56 L69 69 L56 61 L50 77 L44 61 L31 69 L39 56 L23 50 L39 44 L31 31 L44 39 Z" fill="#e5e9ec"/></svg><div class="eyebrow">THE SILVER EMPIRE</div><h1>SILVERIA</h1><div class="subtitle">CAPITAL OF THE SILVER EMPIRE · TOWNSHIP V → VI</div></header>
 <main>
@@ -64,6 +65,7 @@ footer{text-align:center;padding:24px 12px;font:11px/1.6 Arial,sans-serif;color:
 <section class="paper" id="citizensLedger">
   <div class="citizens-heading"><div><h2>Our Citizens</h2><p class="note">Skill levels of current Silveria settlement members.</p></div><button id="citizenRefresh" type="button">↻ Refresh Citizens</button></div>
   <div id="citizenStatus" class="craft-status" role="status" aria-live="polite">Loading shared citizen records…</div>
+  <div id="empireMembershipStatus" class="citizen-empire-status" role="status"></div>
   <section class="bestest-section" aria-labelledby="bestestTitle">
     <h3 id="bestestTitle">Our Bestest! <span class="bestest-trophy" aria-hidden="true">🏆</span></h3>
     <div id="citizenBestest" class="bestest-grid"></div>
@@ -442,7 +444,9 @@ const masters={
 const skillIcons={Carpentry:"🪚",Construction:"🪜",Cooking:"🍲",Farming:"🌾",Fishing:"🎣",Foraging:"🌿",Forestry:"🌲",Hunting:"🏹",Leatherworking:"🧤",Masonry:"🧱",Merchanting:"🪙",Mining:"⛏️",Sailing:"⚓",Scholar:"📜",Slayer:"⚔️",Smithing:"⚒️",Tailoring:"🪡",Taming:"🐾"};
 const validLevel=n=>Number.isSafeInteger(n)&&n>=0;
 const levelText=n=>validLevel(n)?'<span class="citizen-level citizen-'+(n===0?'zero':'t'+tier(n))+'">'+n+'</span>':'<span class="citizen-empty-level">—</span>';
-const profile=r=>'<a href="https://bitjita.com/players/'+encodeURIComponent(r.id)+'/experience" target="_blank" rel="noopener">'+esc(r.name)+'</a>';
+const empireEmblem='<svg class="citizen-empire-badge" viewBox="0 0 100 100" role="img" aria-label="The Silver Empire member" xmlns="http://www.w3.org/2000/svg"><title>The Silver Empire member</title><g fill="none" stroke="#a5adb5" stroke-width="3"><rect x="22" y="22" width="56" height="56"/><rect x="22" y="22" width="56" height="56" transform="rotate(45 50 50)"/></g><path d="M50 24 L56 39 L69 31 L61 44 L77 50 L61 56 L69 69 L56 61 L50 77 L44 61 L31 69 L39 56 L23 50 L39 44 L31 31 L44 39 Z" fill="#e5e9ec"/></svg>';
+const membershipKnown=s=>s?.empireId==="1974510"&&Array.isArray(s.rows)&&s.rows.every(r=>typeof r.empireMember==="boolean");
+const profile=r=>'<a class="citizen-identity" href="https://bitjita.com/players/'+encodeURIComponent(r.id)+'/experience" target="_blank" rel="noopener">'+(membershipKnown(state)&&r.empireMember===true?empireEmblem:'')+'<span class="citizen-name">'+esc(r.name)+'</span></a>';
 function renderBestest(){
  const target=el("citizenBestest");
  if(!state){target.innerHTML='<div class="craft-empty">No shared citizen snapshot.</div>';return}
@@ -458,6 +462,8 @@ function renderBestest(){
 }
 function render(){
   const target=el("citizenTable");
+  el("empireMembershipStatus").innerHTML=membershipKnown(state)?empireEmblem+'<span>The Silver Empire member</span>':(state?'<span>Empire membership not yet verified. Select Refresh Citizens.</span>':'');
+
   if(!state){target.innerHTML='<div class="craft-empty">No shared citizen snapshot. Select Refresh Citizens.</div>';el("citizenCount").textContent="";return}
   const skills=[...state.skills].sort((a,b)=>a.name.localeCompare(b.name));
   const q=el("citizenSearch").value.trim().toLowerCase();
@@ -471,7 +477,7 @@ function render(){
   });
   const head=(key,label)=>'<th scope="col"'+(sort===key?' aria-sort="'+(descending?'descending':'ascending')+'"':'')+'><button type="button" data-citizen-sort="'+esc(key)+'" title="'+esc(label)+'" aria-label="'+esc(label)+'"><span class="citizen-header-label">'+esc(label)+'</span>'+(sort===key?'<span class="citizen-header-arrow" aria-hidden="true">'+(descending?'↓':'↑')+'</span>':'')+'</button></th>';
   const prevX=target.scrollLeft,prevY=target.scrollTop;
-  target.innerHTML='<table class="citizens-table"><thead><tr>'+head("name","Citizen")+skills.map(s=>head(s.id,s.name)).join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr><td><a href="https://bitjita.com/players/'+encodeURIComponent(r.id)+'/experience" target="_blank" rel="noopener">'+esc(r.name)+'</a></td>'+skills.map(s=>'<td>'+levelText(r.levels[s.id])+'</td>').join("")+'</tr>').join("")+'</tbody></table>'+(rows.length?"":'<div class="craft-empty">No matching citizens.</div>');
+  target.innerHTML='<table class="citizens-table"><thead><tr>'+head("name","Citizen")+skills.map(s=>head(s.id,s.name)).join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr><td>'+profile(r)+'</td>'+skills.map(s=>'<td>'+levelText(r.levels[s.id])+'</td>').join("")+'</tr>').join("")+'</tbody></table>'+(rows.length?"":'<div class="craft-empty">No matching citizens.</div>');
   target.scrollLeft=prevX;target.scrollTop=prevY;
   el("citizenCount").textContent=rows.length+" / "+state.rows.length+" citizens · "+skills.length+" skills";
 }
