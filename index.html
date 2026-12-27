@@ -23,12 +23,23 @@ footer{text-align:center;padding:24px 12px;font:11px/1.6 Arial,sans-serif;color:
 .silveria-tabpanel[hidden]{display:none!important}
 #panelCrafts .craft-ledger{margin-top:0}
 @media(max-width:440px){.silveria-tabs .silveria-tab{font-size:13px;padding:12px 6px}}
+/* Citizen skill matrix */
+.citizens-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.citizens-heading h2{margin-bottom:5px}.citizens-heading p{margin:0}.citizens-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:15px 0}.citizens-tools input{max-width:320px;width:100%}.citizen-level{font:700 14px/1.2 Arial,sans-serif;font-variant-numeric:tabular-nums}.citizen-t1{color:#b4bdc8}.citizen-t2{color:#de9a59}.citizen-t3{color:#83cb94}.citizen-t4{color:#80bfec}.citizen-t5{color:#c39be9}.citizen-t6{color:#f18a8a}.citizen-t7{color:#e8c85e}.citizen-t8{color:#65d5c9}.citizen-t9{color:#929597}.citizen-t10{color:#fff}.citizen-zero{color:#929ba5}.citizen-empty-level{color:#8995a0;font-size:12px}
+.citizens-scroll{max-width:100%;overflow:auto;max-height:min(72vh,720px);border:1px solid #39434d;border-radius:8px;scrollbar-color:#657582 #1b2229;overscroll-behavior:contain}.citizens-table{width:100%;min-width:1320px;border-collapse:separate;border-spacing:0;table-layout:fixed;font:13px Arial,sans-serif}.citizens-table th,.citizens-table td{text-align:center;border-bottom:1px solid #39434d;padding:7px 5px;min-width:61px;vertical-align:middle}.citizens-table thead th{position:sticky;top:0;background:#202930;z-index:2;max-width:100px}.citizens-table th:first-child,.citizens-table td:first-child{position:sticky;left:0;background:#242c33;text-align:left;width:155px;min-width:155px;max-width:180px;padding:8px 12px;z-index:1;box-shadow:2px 0 0 #39434d;overflow-wrap:anywhere}.citizens-table thead th:first-child{z-index:3;background:#202930}.citizens-table th button{border:0;background:transparent;color:#c9d4df;padding:4px 2px;font:600 11px/1.2 Arial,sans-serif;cursor:pointer;width:100%;min-width:0;max-width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;overflow:hidden}.citizen-header-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;overflow-wrap:normal}.citizen-header-arrow{flex:none;white-space:nowrap}.citizens-table th[aria-sort="ascending"] button,.citizens-table th[aria-sort="descending"] button{color:#f1f5f8}.citizens-table td:first-child a{color:#e5e9ec;font-weight:600;text-decoration:none}.citizens-table td:first-child a:hover{text-decoration:underline}.citizens-table tbody tr:hover td{background:#2b363f}.citizens-table tbody tr:last-child td{border-bottom:0}.citizens-table th button:focus-visible,.citizens-scroll:focus-visible{outline:2px solid #a5b7c5;outline-offset:-2px}.citizen-count{color:#a5adb5;font-size:12px}
+@media(max-width:600px){.citizens-table td:first-child,.citizens-table th:first-child{width:114px;min-width:114px;max-width:125px;padding:7px 8px}.citizens-table th,.citizens-table td{padding:6px 4px}.citizens-table{min-width:1250px}}
+
+.bestest-section{margin:18px 0 24px}.bestest-section h3{text-align:center;font-size:21px;letter-spacing:.025em;margin:8px 0 16px;color:#e5e9ec}.bestest-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.bestest-grid>.craft-empty{grid-column:1/-1}.bestest-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;min-width:0;padding:16px 10px;background:linear-gradient(155deg,#2c353e,#1c242c);border:1px solid #45515c;border-radius:8px}.bestest-title{font:400 12px/1.3 Arial,sans-serif;color:#a6b0bb;overflow-wrap:anywhere}.bestest-leaders{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%;font-size:17px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}.bestest-leaders a{color:#edf1f4;text-decoration:none}.bestest-leaders a:hover{text-decoration:underline}.bestest-card .citizen-level{font-size:19px;margin-top:1px}.bestest-card .citizen-empty-level{font-size:15px}.citizen-matrix-title{margin:22px 0 10px;padding-top:18px;border-top:1px solid #39434d;font-size:19px;color:#e5e9ec}
+@media(max-width:900px){.bestest-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:600px){.bestest-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bestest-card{padding:12px 8px}.bestest-card .citizen-level{font-size:18px}.bestest-title{font-size:12px}.bestest-leaders{font-size:16px}}
+
+.bestest-symbol{font-size:20px;display:block;min-height:22px;line-height:1.1;margin:0 0 1px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.bestest-trophy{display:inline-block;font-size:1.04em;margin-left:4px;vertical-align:baseline;line-height:1}
 </style></head>
 <body><header><svg class="emblem" viewBox="0 0 100 100" role="img" aria-label="Silver Empire emblem" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle;filter:drop-shadow(0 2px 4px #0008)"><g fill="none" stroke="#a5adb5" stroke-width="3"><rect x="22" y="22" width="56" height="56"/><rect x="22" y="22" width="56" height="56" transform="rotate(45 50 50)"/></g><path d="M50 24 L56 39 L69 31 L61 44 L77 50 L61 56 L69 69 L56 61 L50 77 L44 61 L31 69 L39 56 L23 50 L39 44 L31 31 L44 39 Z" fill="#e5e9ec"/></svg><div class="eyebrow">THE SILVER EMPIRE</div><h1>SILVERIA</h1><div class="subtitle">CAPITAL OF THE SILVER EMPIRE · TOWNSHIP V → VI</div></header>
 <main>
 <div class="silveria-tabs" role="tablist" aria-label="Silveria Command Center">
   <button type="button" class="silveria-tab" id="tabResources" role="tab" aria-selected="true" aria-controls="panelResources" tabindex="0">Required Resources</button>
   <button type="button" class="silveria-tab" id="tabCrafts" role="tab" aria-selected="false" aria-controls="panelCrafts" tabindex="-1">Active Crafts</button>
+  <button type="button" class="silveria-tab" id="tabCitizens" role="tab" aria-selected="false" aria-controls="panelCitizens" tabindex="-1">Our Citizens</button>
 </div>
 <div class="silveria-tabpanel" id="panelResources" role="tabpanel" aria-labelledby="tabResources">
 <div class="toolbar"><div id="status" class="status" role="status" aria-live="polite">Loading shared records…</div><button id="refresh">↻ Refresh Imperial Records</button></div>
@@ -47,6 +58,20 @@ footer{text-align:center;padding:24px 12px;font:11px/1.6 Arial,sans-serif;color:
   <div class="craft-heading craft-passive-heading"><div><h2>Passive Crafts</h2><p class="note">Members' timed jobs located in Silveria, grouped by station and recipe. Ready items are not counted as public stock.</p></div><label class="craft-check"><input id="craftReady" type="checkbox"> Hide fully ready groups</label></div>
   <div id="craftPassiveStatus" class="craft-status"></div>
   <div id="craftPassive"></div>
+</section>
+</div>
+<div class="silveria-tabpanel" id="panelCitizens" role="tabpanel" aria-labelledby="tabCitizens" hidden>
+<section class="paper" id="citizensLedger">
+  <div class="citizens-heading"><div><h2>Our Citizens</h2><p class="note">Skill levels of current Silveria settlement members.</p></div><button id="citizenRefresh" type="button">↻ Refresh Citizens</button></div>
+  <div id="citizenStatus" class="craft-status" role="status" aria-live="polite">Loading shared citizen records…</div>
+  <section class="bestest-section" aria-labelledby="bestestTitle">
+    <h3 id="bestestTitle">Our Bestest! <span class="bestest-trophy" aria-hidden="true">🏆</span></h3>
+    <div id="citizenBestest" class="bestest-grid"></div>
+  </section>
+  <h3 class="citizen-matrix-title">Citizen Skill Matrix</h3>
+  <div class="citizens-tools"><input id="citizenSearch" type="search" placeholder="Find a citizen…" aria-label="Find a citizen"><span id="citizenCount" class="citizen-count"></span></div>
+  <p class="note">Select a column heading to sort. Scroll sideways to see every skill. A dash means the source has not provided a level.</p>
+  <div id="citizenTable" class="citizens-scroll" tabindex="0" role="region" aria-label="Citizen skill table"></div>
 </section>
 </div>
 </main>
@@ -386,8 +411,8 @@ if(demo){
 })();
 </script><script>
 (()=>{
- const tabs=[document.getElementById("tabResources"),document.getElementById("tabCrafts")];
- const panels=[document.getElementById("panelResources"),document.getElementById("panelCrafts")];
+ const tabs=[document.getElementById("tabResources"),document.getElementById("tabCrafts"),document.getElementById("tabCitizens")];
+ const panels=[document.getElementById("panelResources"),document.getElementById("panelCrafts"),document.getElementById("panelCitizens")];
  function activate(index,focus=false){
   tabs.forEach((tab,i)=>{
    const selected=i===index;
@@ -405,5 +430,77 @@ if(demo){
   });
  });
  activate(0);
+})();
+</script><script>(()=>{
+'use strict';
+const el=id=>document.getElementById(id);
+let state=null,busy=false,sort="name",descending=false;
+const tier=n=>n===0?0:Math.min(10,Math.max(1,Math.floor(n/10)));
+const masters={
+ Carpentry:"Master Carpenter",Construction:"Master Builder",Cooking:"Master Cook",Farming:"Master Farmer",Fishing:"Master Fisher",Foraging:"Master Forager",Forestry:"Master Forester",Hunting:"Master Hunter",Leatherworking:"Master Leatherworker",Masonry:"Master Mason",Merchanting:"Master Merchant",Mining:"Master Miner",Sailing:"Master Sailor",Scholar:"Master Scholar",Slayer:"Master Slayer",Smithing:"Master Smith",Tailoring:"Master Tailor",Taming:"Master Tamer"
+};
+const skillIcons={Carpentry:"🪚",Construction:"🪜",Cooking:"🍲",Farming:"🌾",Fishing:"🎣",Foraging:"🌿",Forestry:"🌲",Hunting:"🏹",Leatherworking:"🧤",Masonry:"🧱",Merchanting:"🪙",Mining:"⛏️",Sailing:"⚓",Scholar:"📜",Slayer:"⚔️",Smithing:"⚒️",Tailoring:"🪡",Taming:"🐾"};
+const validLevel=n=>Number.isSafeInteger(n)&&n>=0;
+const levelText=n=>validLevel(n)?'<span class="citizen-level citizen-'+(n===0?'zero':'t'+tier(n))+'">'+n+'</span>':'<span class="citizen-empty-level">—</span>';
+const profile=r=>'<a href="https://bitjita.com/players/'+encodeURIComponent(r.id)+'/experience" target="_blank" rel="noopener">'+esc(r.name)+'</a>';
+function renderBestest(){
+ const target=el("citizenBestest");
+ if(!state){target.innerHTML='<div class="craft-empty">No shared citizen snapshot.</div>';return}
+ const skills=[...state.skills].sort((a,b)=>a.name.localeCompare(b.name));
+ target.innerHTML=skills.map(s=>{
+   const known=state.rows.filter(r=>validLevel(r.levels[s.id]));
+   const best=known.length?Math.max(...known.map(r=>r.levels[s.id])):null;
+   const leaders=known.filter(r=>r.levels[s.id]===best).sort((a,b)=>a.name.localeCompare(b.name));
+   const label=Object.prototype.hasOwnProperty.call(masters,s.name)?masters[s.name]:"Top "+s.name;
+   const symbol=Object.prototype.hasOwnProperty.call(skillIcons,s.name)?skillIcons[s.name]:"✦";
+   return '<article class="bestest-card"><span class="bestest-symbol" aria-hidden="true">'+esc(symbol)+'</span><div class="bestest-title">'+esc(label)+'</div><div class="bestest-leaders">'+(leaders.length?leaders.map(profile).join(""):'<span class="citizen-empty-level">No level data</span>')+'</div>'+levelText(best)+'</article>';
+ }).join("")||'<div class="craft-empty">No skills reported.</div>';
+}
+function render(){
+  const target=el("citizenTable");
+  if(!state){target.innerHTML='<div class="craft-empty">No shared citizen snapshot. Select Refresh Citizens.</div>';el("citizenCount").textContent="";return}
+  const skills=[...state.skills].sort((a,b)=>a.name.localeCompare(b.name));
+  const q=el("citizenSearch").value.trim().toLowerCase();
+  const rows=state.rows.filter(r=>r.name.toLowerCase().includes(q));
+  rows.sort((a,b)=>{
+    if(sort==="name")return (descending?-1:1)*a.name.localeCompare(b.name);
+    const x=a.levels[sort],y=b.levels[sort];
+    if(x==null&&y==null)return a.name.localeCompare(b.name);
+    if(x==null)return 1;if(y==null)return -1;
+    return (descending?y-x:x-y)||a.name.localeCompare(b.name);
+  });
+  const head=(key,label)=>'<th scope="col"'+(sort===key?' aria-sort="'+(descending?'descending':'ascending')+'"':'')+'><button type="button" data-citizen-sort="'+esc(key)+'" title="'+esc(label)+'" aria-label="'+esc(label)+'"><span class="citizen-header-label">'+esc(label)+'</span>'+(sort===key?'<span class="citizen-header-arrow" aria-hidden="true">'+(descending?'↓':'↑')+'</span>':'')+'</button></th>';
+  const prevX=target.scrollLeft,prevY=target.scrollTop;
+  target.innerHTML='<table class="citizens-table"><thead><tr>'+head("name","Citizen")+skills.map(s=>head(s.id,s.name)).join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr><td><a href="https://bitjita.com/players/'+encodeURIComponent(r.id)+'/experience" target="_blank" rel="noopener">'+esc(r.name)+'</a></td>'+skills.map(s=>'<td>'+levelText(r.levels[s.id])+'</td>').join("")+'</tr>').join("")+'</tbody></table>'+(rows.length?"":'<div class="craft-empty">No matching citizens.</div>');
+  target.scrollLeft=prevX;target.scrollTop=prevY;
+  el("citizenCount").textContent=rows.length+" / "+state.rows.length+" citizens · "+skills.length+" skills";
+}
+async function load(refresh=false){
+  if(busy)return;
+  busy=true;el("citizenRefresh").disabled=true;
+  if(refresh)el("citizenStatus").textContent="Refreshing citizen records…";
+  try{
+    const r=await fetch(API+(refresh?"/citizens/refresh":"/citizens"),{method:refresh?"POST":"GET",cache:"no-store"});
+    const d=await r.json();
+    if(!r.ok||!d.success)throw Error(d.message||"Citizen data unavailable.");
+    if(d.citizens){
+      if(!Array.isArray(d.citizens.rows)||!Array.isArray(d.citizens.skills))throw Error("Invalid citizen snapshot.");
+      state=d.citizens;
+    }else state=null;
+    el("citizenStatus").classList.remove("craft-error");
+    el("citizenStatus").textContent=state?"Updated "+new Date(state.refreshedAt).toLocaleString()+" · Silveria · "+(d.cached?"Shared cached snapshot (5-minute refresh interval)":"Shared records"):"No shared snapshot yet. Select Refresh Citizens.";
+    renderBestest();render();
+  }catch(e){el("citizenStatus").classList.add("craft-error");el("citizenStatus").textContent=e.message+(state?" · Previous snapshot retained.":"");if(!state){renderBestest();render()}}
+  finally{busy=false;el("citizenRefresh").disabled=false}
+}
+el("citizenSearch").addEventListener("input",render);
+el("citizenTable").addEventListener("click",event=>{
+ const button=event.target.closest("[data-citizen-sort]");if(!button)return;
+ const key=button.dataset.citizenSort;
+ if(sort===key)descending=!descending;else{sort=key;descending=key!=="name"}
+ render();
+});
+el("citizenRefresh").addEventListener("click",()=>load(true));
+renderBestest();render();load();setInterval(()=>{if(!el("panelCitizens").hidden)load()},60000);
 })();
 </script></body></html>
